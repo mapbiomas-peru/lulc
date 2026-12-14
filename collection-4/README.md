@@ -1,214 +1,227 @@
-# MapBiomas Perú · Colección 4
+# MapBiomas Peru · Collection 4
 
-**Procesamiento y análisis de series anuales de cobertura y uso del suelo en Google Earth Engine.**
+**Processing and analysis of annual land use and land cover time series in Google Earth Engine.**
 
-Este repositorio reúne scripts en JavaScript para el flujo de trabajo de la Colección 4 de MapBiomas Perú: preparación de mosaicos satelitales, generación de muestras, clasificación supervisada, aplicación de filtros, integración regional y nacional, y cálculo de estadísticas. También incluye herramientas de inspección visual, comparación entre colecciones y análisis de pérdida de vegetación y vegetación secundaria.
+This repository contains JavaScript scripts for the MapBiomas Peru Collection 4 workflow: satellite mosaic preparation, sample generation, supervised classification, filtering, regional and national integration, and statistical analysis. It also includes tools for visual inspection, inter-collection comparison, vegetation loss analysis, and secondary vegetation analysis.
 
-El código del repositorio se concentra en la carpeta `collection-4/`. La serie principal de clasificación contempla **1985–2025**; algunos análisis y módulos temáticos utilizan períodos específicos definidos en cada script.
+The repository code is organized within the `collection-4/` directory. The main classification time series covers **1985–2025**; some analyses and thematic modules use specific time periods defined in each script.
 
-## Contenido
+## Table of Contents
 
-- [Alcance](#alcance)
-- [Organización del repositorio](#organización-del-repositorio)
-- [Flujo de procesamiento](#flujo-de-procesamiento)
-- [Requisitos y puesta en marcha](#requisitos-y-puesta-en-marcha)
-- [Configuración](#configuración)
-- [Productos y análisis](#productos-y-análisis)
-- [Validación y trazabilidad](#validación-y-trazabilidad)
-- [Contribuciones y créditos](#contribuciones-y-créditos)
+- [Scope](#scope)
+- [Repository Structure](#repository-structure)
+- [Processing Workflow](#processing-workflow)
+- [Requirements and Getting Started](#requirements-and-getting-started)
+- [Configuration](#configuration)
+- [Products and Analyses](#products-and-analyses)
+- [Validation and Traceability](#validation-and-traceability)
+- [Contributions and Credits](#contributions-and-credits)
 
-## Alcance
+## Scope
 
-| Característica | Descripción |
+| Feature | Description |
 | --- | --- |
-| Ámbito geográfico | Perú, con procesamiento por regiones e integración nacional. |
-| Temática | Cobertura y uso del suelo, con herramientas complementarias para cambios de vegetación. |
-| Plataforma | Google Earth Engine, mediante su entorno JavaScript. |
-| Insumos principales | Mosaicos Landsat, clasificaciones de referencia, límites territoriales y datos auxiliares alojados como assets. |
-| Clasificación | Random Forest, con muestras de entrenamiento y opciones de muestras complementarias. |
-| Escala de trabajo | Varios procesos y estadísticas utilizan 30 m; revisar la escala configurada en cada exportación o análisis. |
-| Resultados | Imágenes y tablas en assets, exportaciones a Google Drive, mapas de inspección y gráficos. |
+| Geographic coverage | Peru, with regional processing and national integration. |
+| Thematic scope | Land use and land cover, with complementary tools for vegetation change analysis. |
+| Platform | Google Earth Engine, using its JavaScript environment. |
+| Main inputs | Landsat mosaics, reference classifications, territorial boundaries, and auxiliary data stored as assets. |
+| Classification | Random Forest, using training samples and optional supplementary samples. |
+| Processing scale | Several processing steps and statistical analyses use a 30 m spatial resolution; refer to the scale configured in each export or analysis. |
+| Outputs | Image and table assets, Google Drive exports, inspection maps, and charts. |
 
-Los datos geoespaciales se cargan desde Earth Engine y no están incluidos en este repositorio. La ejecución depende del acceso a los assets y módulos referenciados en los scripts.
+Geospatial data are accessed through Earth Engine and are not included in this repository. Script execution depends on access to the assets and modules referenced in the code.
 
-## Organización del repositorio
+## Repository Structure
 
 ```text
 collection-4/
 ├── README.md
-├── modules/                     # Rutas de assets y paletas de clases
-├── step-1-mosaics/               # Preparación e inspección de mosaicos
-│   └── modules/                  # Bandas, colecciones e índices espectrales
-├── step-3-samples/               # Píxeles estables y muestras de entrenamiento
-├── step-4-classifications/       # Clasificación anual supervisada
-├── step-5-filters/               # Filtros y correcciones de clasificación
-├── step-6-join/                  # Incorporación de años a la serie
-├── step-7-pre-integracion/       # Integración y revisión regional
-├── step-8-integracion/           # Integración y ajustes nacionales
-├── step-9-modules/               # Análisis temáticos complementarios
+├── modules/                     # Asset paths and class color palettes
+├── step-1-mosaics/               # Mosaic preparation and inspection
+│   └── modules/                 # Bands, collections, and spectral indices
+├── step-3-samples/               # Stable pixels and training samples
+├── step-4-classifications/       # Annual supervised classification
+├── step-5-filters/               # Classification filters and corrections
+├── step-6-join/                  # Incorporation of years into the time series
+├── step-7-pre-integracion/       # Regional integration and review
+├── step-8-integracion/           # National integration and adjustments
+├── step-9-modules/               # Complementary thematic analyses
 │   ├── perdida-vegetacion/
 │   └── secondary-vegetation-1/
-└── utils/                       # Gráficos comparativos y visualización multipanel
+└── utils/                       # Comparative charts and multi-panel visualization
 ```
 
-La numeración corresponde a la organización existente: este repositorio no contiene una carpeta `step-2`.
+The numbering follows the existing repository structure: this repository does not contain a `step-2` directory.
 
-## Flujo de procesamiento
+## Processing Workflow
 
 ```mermaid
 flowchart TD
-    A[1. Mosaicos] --> B[3. Muestras]
-    B --> C[4. Clasificación]
-    C --> D[5. Filtros y correcciones]
-    D --> E[6. Unión de años]
-    E --> F[7. Preintegración regional]
-    F --> G[8. Integración nacional]
-    G --> H[9. Análisis temáticos]
-    C -.-> I[Estadísticas y control visual]
+    A[1. Mosaics] --> B[3. Samples]
+    B --> C[4. Classification]
+    C --> D[5. Filters and Corrections]
+    D --> E[6. Year Integration]
+    E --> F[7. Regional Pre-integration]
+    F --> G[8. National Integration]
+    G --> H[9. Thematic Analyses]
+    C -.-> I[Statistics and Visual Quality Control]
     D -.-> I
     F -.-> I
     G -.-> I
 ```
 
-El esquema describe el flujo general. Los scripts se ejecutan por separado y sus entradas y salidas se conectan mediante assets y versiones; la numeración no constituye un ejecutor automático ni obliga a aplicar todas las variantes.
+The diagram illustrates the general processing workflow. Scripts are executed separately, and their inputs and outputs are connected through assets and versions. The numbering does not represent an automated execution pipeline or imply that all available processing variants must be applied.
 
-### 1. Preparación de mosaicos
+### 1. Mosaic Preparation
 
-[`step-1-mosaics/`](step-1-mosaics/) contiene herramientas para revisar y excluir escenas Landsat, inspeccionar mosaicos por región y año, y visualizar mosaicos integrados de un año o de varios años. Los dos scripts de mosaicos integrados combinan colecciones existentes para mostrarlas en el mapa; no crean tareas de exportación.
+[`step-1-mosaics/`](step-1-mosaics/) contains tools for reviewing and excluding Landsat scenes, inspecting mosaics by region and year, and visualizing single-year and multi-year integrated mosaics. The two integrated mosaic scripts combine existing collections for map visualization; they do not generate export tasks.
 
-Puntos de entrada: [inspector de mosaicos](step-1-mosaics/01-2-1-inspector-mosaicos.js), [mosaico de un año](step-1-mosaics/01-2-2-mosaico-integrado-un-año.js) y [mosaico multianual](step-1-mosaics/01-2-3-mosaico-integrado-multianual.js).
+Entry points: [mosaic inspector](step-1-mosaics/01-2-1-inspector-mosaicos.js), [single-year mosaic](step-1-mosaics/01-2-2-mosaico-integrado-un-año.js), and [multi-year mosaic](step-1-mosaics/01-2-3-mosaico-integrado-multianual.js).
 
-La [inspección y exclusión de escenas](<step-1-mosaics/01-1-blacklist mosaicos parametrizar.js>) permite configurar carta Landsat, fechas, satélite, región de mosaico y umbrales de nubes y sombras.
+The [scene inspection and exclusion tool](<step-1-mosaics/01-1-blacklist mosaicos parametrizar.js>) allows users to configure the Landsat scene path/row, dates, satellite, mosaic region, and cloud and shadow thresholds.
 
-Los módulos de apoyo disponibles en `step-1-mosaics/modules/` son:
+The supporting modules available in `step-1-mosaics/modules/` are:
 
-| Módulo | Función |
+| Module | Function |
 | --- | --- |
-| [BandNames.js](step-1-mosaics/modules/BandNames.js) | Correspondencias de nombres de bandas según la clave de sensor o colección. |
-| [Collection.js](step-1-mosaics/modules/Collection.js) | Preparación de colecciones de imágenes. |
-| [SpectralIndexes.js](step-1-mosaics/modules/SpectralIndexes.js) | Cálculo de índices como NDVI, NDWI, SAVI, EVI, EVI2 y GCVI. |
-| [SmaAndNdfi.js](step-1-mosaics/modules/SmaAndNdfi.js) | Fracciones de mezcla espectral e índices NDFI, SEFI, WEFI y FNS. |
-| [Mosaic.js](step-1-mosaics/modules/Mosaic.js) | Composición de mosaicos. |
-| [Miscellaneous.js](step-1-mosaics/modules/Miscellaneous.js) | Variables auxiliares de pendiente y entropía. |
-| [DataType.js](step-1-mosaics/modules/DataType.js) | Asignación de tipos de datos a las bandas. |
+| [BandNames.js](step-1-mosaics/modules/BandNames.js) | Band name mappings according to sensor or collection identifiers. |
+| [Collection.js](step-1-mosaics/modules/Collection.js) | Image collection preparation. |
+| [SpectralIndexes.js](step-1-mosaics/modules/SpectralIndexes.js) | Calculation of spectral indices such as NDVI, NDWI, SAVI, EVI, EVI2, and GCVI. |
+| [SmaAndNdfi.js](step-1-mosaics/modules/SmaAndNdfi.js) | Spectral mixture fractions and NDFI, SEFI, WEFI, and FNS indices. |
+| [Mosaic.js](step-1-mosaics/modules/Mosaic.js) | Mosaic compositing. |
+| [Miscellaneous.js](step-1-mosaics/modules/Miscellaneous.js) | Auxiliary slope and entropy variables. |
+| [DataType.js](step-1-mosaics/modules/DataType.js) | Assignment of data types to image bands. |
 
-### 3. Generación de muestras
+### 3. Sample Generation
 
-[`step-3-samples/`](step-3-samples/) prepara los insumos para entrenar el clasificador:
+[`step-3-samples/`](step-3-samples/) prepares the inputs required to train the classifier:
 
-1. [Identificar píxeles estables](step-3-samples/3.1-stable-pixels.js).
-2. [Calcular el balance de áreas](step-3-samples/3.2-area-balance.js).
-3. [Generar muestras y extraer variables de los mosaicos](step-3-samples/3.3-samples.js).
+1. [Identify stable pixels](step-3-samples/3.1-stable-pixels.js).
+2. [Calculate area balance](step-3-samples/3.2-area-balance.js).
+3. [Generate training samples and extract mosaic variables](step-3-samples/3.3-samples.js).
 
-La configuración permite seleccionar región, años, número de muestras, mínimos por clase y versiones de los insumos.
+The configuration allows users to select the region, years, number of samples, minimum number of samples per class, and input versions.
 
-El balance de áreas utiliza la versión optimizada de `3.2-area-balance.js`: si `referenceYear` está vacío, carga los píxeles estables; si se indica un año, selecciona la clasificación de referencia de la Colección 3 y aplica `remapRules`. Calcula superficies en hectáreas a 30 m y exporta una tabla a assets con propiedades `ID` por clase y metadatos de región y versión. En este script, la exportación opcional a Drive consulta `param.driveFolder`, aunque la configuración inicial declara `exportOptions.driveFolder`; para habilitarla, es necesario alinear esa configuración con el campo que lee el código.
+The area balance step uses the optimized version of `3.2-area-balance.js`: if `referenceYear` is empty, the script loads stable pixels; if a year is specified, it selects the Collection 3 reference classification and applies `remapRules`.
 
-### 4. Clasificación anual
+The script calculates areas in hectares at a 30 m spatial resolution and exports a table to Earth Engine assets, including `ID` properties for each class and region and version metadata.
 
-[`step-4-classifications/`](step-4-classifications/) implementa la clasificación supervisada mediante Random Forest. El script [4.1-classification.js](step-4-classifications/4.1-classification.js) combina mosaicos y muestras de entrenamiento, con opciones para incorporar muestras complementarias, visualizar años y exportar resultados. También existe una [variante condicional](step-4-classifications/4.2-classification-conditional.js).
+In this script, the optional Google Drive export references `param.driveFolder`, although the initial configuration declares `exportOptions.driveFolder`. To enable this export, the configuration must be aligned with the field referenced by the code.
 
-### 5. Filtros y correcciones
+### 4. Annual Classification
 
-[`step-5-filters/`](step-5-filters/) reúne filtros temporales, espaciales, de frecuencia e incidencia, así como herramientas de relleno de vacíos, remapeo e integración por geometrías. Los filtros temporales disponibles son [temporal-filter-1.js](step-5-filters/temporal-filter-1.js) y [temporal-filter-2-new.js](step-5-filters/temporal-filter-2-new.js). El relleno de vacíos se encuentra en [gapfill-filter.js](step-5-filters/gapfill-filter.js).
+[`step-4-classifications/`](step-4-classifications/) implements supervised classification using the Random Forest algorithm.
 
-También incluye `frequency-filter.js`, `incident-filter.js`, `spatial-filter.js`, `spatial-filter-per-geometry.js`, `remap.js`, `remap-year-class.js`, `reclass-amazon.js` y `join-transversal-per-geometry.js`.
+The [4.1-classification.js](step-4-classifications/4.1-classification.js) script combines mosaics and training samples, with options to incorporate supplementary samples, visualize selected years, and export classification results.
 
-La secuencia de filtros y sus versiones de entrada deben definirse según la región y el producto de trabajo. Los nombres de archivo por sí solos no establecen una secuencia única de ejecución.
+A [conditional classification variant](step-4-classifications/4.2-classification-conditional.js) is also available.
 
-### 6. Unión de años
+### 5. Filters and Corrections
 
-[`step-6-join/join.js`](step-6-join/join.js) incorpora años seleccionados a una clasificación de referencia y aplica la correspondencia de clases configurada para generar una nueva versión de la serie.
+[`step-5-filters/`](step-5-filters/) contains temporal, spatial, frequency, and incidence filters, as well as tools for gap filling, class remapping, and geometry-based integration.
 
-### 7. Preintegración regional
+The available temporal filters are [temporal-filter-1.js](step-5-filters/temporal-filter-1.js) and [temporal-filter-2-new.js](step-5-filters/temporal-filter-2-new.js). The gap-filling procedure is implemented in [gapfill-filter.js](step-5-filters/gapfill-filter.js).
 
-[`step-7-pre-integracion/`](step-7-pre-integracion/) contiene dos scripts: [07-1-integracion-region.js](step-7-pre-integracion/07-1-integracion-region.js), que combina el mapa general con capas transversales según reglas de prioridad y aplica correcciones por geometría y período, y [07-2-spatial-filter.js](step-7-pre-integracion/07-2-spatial-filter.js), para el filtrado espacial de la integración regional.
+Additional scripts include `frequency-filter.js`, `incident-filter.js`, `spatial-filter.js`, `spatial-filter-per-geometry.js`, `remap.js`, `remap-year-class.js`, `reclass-amazon.js`, and `join-transversal-per-geometry.js`.
 
-### 8. Integración nacional
+The filtering sequence and input versions must be defined according to the region and the product being processed. File names alone do not establish a single execution sequence.
 
-[`step-8-integracion/`](step-8-integracion/) reúne los siguientes scripts para generar, ajustar y revisar el producto nacional:
+### 6. Year Integration
 
-- [08-1-Integracion-join.js](step-8-integracion/08-1-Integracion-join.js): unión de las clasificaciones regionales.
-- [08-2-integracion-altitude-id11.js](step-8-integracion/08-2-integracion-altitude-id11.js): correcciones de clase basadas en altitud.
-- [08-3-spatial-filter.js](step-8-integracion/08-3-spatial-filter.js): filtrado espacial de la integración, con opciones de exclusión, exportación y gráficos de área.
+[`step-6-join/join.js`](step-6-join/join.js) incorporates selected years into a reference classification and applies the configured class mapping to generate a new version of the time series.
 
-### 9. Módulos temáticos
+### 7. Regional Pre-integration
 
-[`step-9-modules/`](step-9-modules/) contiene herramientas de análisis y estadísticas de pérdida de vegetación y vegetación secundaria, con scripts específicos para Amazonía y Andes–Costa. Sus períodos y versiones se configuran de forma independiente de la serie principal.
+[`step-7-pre-integracion/`](step-7-pre-integracion/) contains two scripts:
 
-## Requisitos y puesta en marcha
+- [07-1-integracion-region.js](step-7-pre-integracion/07-1-integracion-region.js): combines the general land use and land cover map with cross-cutting thematic layers according to priority rules and applies geometry- and period-specific corrections.
+- [07-2-spatial-filter.js](step-7-pre-integracion/07-2-spatial-filter.js): applies spatial filtering to the regional integration product.
 
-Para ejecutar los scripts se necesita acceso al entorno de Google Earth Engine, un proyecto habilitado para su uso y permisos sobre los assets de entrada y los destinos de exportación correspondientes.
+### 8. National Integration
 
-1. **Seleccione una etapa y un script.** Revise su cabecera, parámetros, importaciones y operaciones de exportación.
-2. **Abra el script en el Code Editor de Earth Engine.** El código utiliza objetos del entorno como `ee`, `Map`, `Export` y `ui`; su ejecución está prevista en ese entorno.
-3. **Resuelva los módulos compartidos.** Varios scripts importan módulos desde `users/mapbiomasperu/mapbiomas-lulc:collection-4/...`. Necesita acceso a esas rutas o una copia de los módulos en su repositorio de Earth Engine, actualizando los `require(...)` correspondientes.
-4. **Verifique los assets.** Revise [CollectionDirectories.js](modules/CollectionDirectories.js) y las rutas declaradas directamente en el script. Si trabaja con otros insumos o destinos, ajuste ambos lugares según corresponda.
-5. **Configure región, años y versiones.** Confirme que los productos de las etapas anteriores existen y coinciden con los identificadores esperados.
-6. **Ejecute e inspeccione.** Revise la consola, las bandas disponibles, la cobertura espacial y las capas de visualización.
-7. **Inicie las exportaciones necesarias.** Cuando el script cree tareas de exportación, revise sus destinos y ejecútelas desde el panel de tareas. Espere a que terminen antes de utilizar sus resultados en otra etapa.
+[`step-8-integracion/`](step-8-integracion/) contains the following scripts for generating, adjusting, and reviewing the national product:
 
-Para una primera exploración, las herramientas de [`utils/`](utils/) y los inspectores de mosaicos permiten revisar productos existentes, siempre que se disponga de acceso a sus assets.
+- [08-1-Integracion-join.js](step-8-integracion/08-1-Integracion-join.js): merging of regional classifications.
+- [08-2-integracion-altitude-id11.js](step-8-integracion/08-2-integracion-altitude-id11.js): elevation-based class corrections.
+- [08-3-spatial-filter.js](step-8-integracion/08-3-spatial-filter.js): spatial filtering of the integrated product, with exclusion options, exports, and area charts.
 
-## Configuración
+### 9. Thematic Modules
 
-Muchos scripts concentran sus opciones en un objeto `param`. Los nombres y la estructura varían entre archivos; deben respetarse tal como los utiliza cada implementación.
+[`step-9-modules/`](step-9-modules/) contains tools for vegetation loss and secondary vegetation analysis and statistics, with specific scripts for the Amazon and Andes–Coast regions.
 
-| Parámetro o grupo | Uso habitual |
+Their time periods and versions are configured independently of the main classification time series.
+
+## Requirements and Getting Started
+
+Running the scripts requires access to the Google Earth Engine environment, a project enabled for Earth Engine, and appropriate permissions for the input assets and corresponding export destinations.
+
+1. **Select a processing step and script.** Review its header, parameters, imports, and export operations.
+2. **Open the script in the Earth Engine Code Editor.** The code uses environment-specific objects such as `ee`, `Map`, `Export`, and `ui` and is intended to run within this environment.
+3. **Resolve shared module dependencies.** Several scripts import modules from `users/mapbiomasperu/mapbiomas-lulc:collection-4/...`. Access to these paths is required. Alternatively, copy the modules into your own Earth Engine repository and update the corresponding `require(...)` statements.
+4. **Verify the assets.** Review [CollectionDirectories.js](modules/CollectionDirectories.js) and the asset paths declared directly in the script. If you are using different inputs or export destinations, update both locations as appropriate.
+5. **Configure the region, years, and versions.** Confirm that the products from previous processing steps exist and match the expected identifiers.
+6. **Run and inspect the script.** Review the console output, available bands, spatial coverage, and visualization layers.
+7. **Start the required exports.** When a script generates export tasks, review their destinations and execute them from the Tasks panel. Wait for the tasks to finish before using their outputs in subsequent processing steps.
+
+For an initial exploration, the tools available in [`utils/`](utils/) and the mosaic inspectors allow users to review existing products, provided they have access to the corresponding assets.
+
+## Configuration
+
+Many scripts define their configuration options within a `param` object. Parameter names and structures vary across files and must be used as specified in each implementation.
+
+| Parameter or Group | Typical Use |
 | --- | --- |
-| `regionId` | Región de clasificación o análisis. |
-| `processingYears` | Años que se procesarán. |
-| `previewYears` | Años seleccionados para inspección; puede ser distinto del período procesado. |
-| `inputVersion` / `outputVersion` | Versiones de entrada y salida; algunos scripts usan otra capitalización. |
-| `sampleVersion` / `stablePixelsVersion` | Versiones de muestras y píxeles estables. |
-| `numberOfTrees` | Número de árboles del clasificador Random Forest. |
-| `sampleSize` / `minSamples` | Tamaño de muestra y mínimo por clase. |
-| `remapRules` | Correspondencia entre clases originales y de destino. |
-| `exportOptions` | Opciones y destinos de exportación disponibles en el script. |
-| `tileScale` | Ajuste utilizado en determinadas operaciones de Earth Engine. |
+| `regionId` | Classification or analysis region. |
+| `processingYears` | Years to be processed. |
+| `previewYears` | Years selected for visual inspection; these may differ from the processing period. |
+| `inputVersion` / `outputVersion` | Input and output versions; some scripts use different capitalization. |
+| `sampleVersion` / `stablePixelsVersion` | Training sample and stable pixel versions. |
+| `numberOfTrees` | Number of trees in the Random Forest classifier. |
+| `sampleSize` / `minSamples` | Sample size and minimum number of samples per class. |
+| `remapRules` | Mapping between original and target classes. |
+| `exportOptions` | Export options and destinations available in the script. |
+| `tileScale` | Scaling parameter used in specific Earth Engine operations. |
 
-Las rutas compartidas se definen en [`modules/CollectionDirectories.js`](modules/CollectionDirectories.js). Las paletas están en [`Col4-palette.js`](modules/Col4-palette.js) y [`Col4-palette-integracion.js`](modules/Col4-palette-integracion.js).
+Shared asset paths are defined in [`modules/CollectionDirectories.js`](modules/CollectionDirectories.js). Class color palettes are available in [`Col4-palette.js`](modules/Col4-palette.js) and [`Col4-palette-integracion.js`](modules/Col4-palette-integracion.js).
 
-Algunos scripts contienen geometrías de edición o rutas fijadas directamente en el código. Revise también esos bloques: modificar `param` no siempre cambia todos los insumos utilizados.
+Some scripts contain editing geometries or hard-coded asset paths. These sections must also be reviewed, as modifying `param` does not necessarily update all the inputs used by the script.
 
-## Productos y análisis
+## Products and Analyses
 
-Los resultados dependen de la etapa y de las exportaciones habilitadas:
+The outputs depend on the processing step and the enabled export options:
 
-- **Insumos de clasificación:** mosaicos, píxeles estables, balances de área y muestras de entrenamiento.
-- **Series de cobertura y uso del suelo:** clasificaciones anuales, versiones filtradas e integraciones regionales y nacionales, habitualmente con bandas `classification_YYYY`.
-- **Estadísticas:** tablas de área por clase, año, región o territorio, y comparaciones entre versiones o colecciones.
-- **Control visual:** paneles multianuales, comparación de mosaicos y clasificaciones, gráficos y mapas de concordancia.
-- **Análisis temáticos:** herramientas para pérdida de vegetación y vegetación secundaria.
+- **Classification inputs:** mosaics, stable pixels, area balances, and training samples.
+- **Land use and land cover time series:** annual classifications, filtered versions, and regional and national integration products, typically containing `classification_YYYY` bands.
+- **Statistics:** area tables by class, year, region, or territory, and comparisons between versions or collections.
+- **Visual quality control:** multi-year visualization panels, mosaic and classification comparisons, charts, and class agreement maps.
+- **Thematic analyses:** tools for vegetation loss and secondary vegetation analysis.
 
-### Herramientas de consulta
+### Analysis and Visualization Tools
 
-| Necesidad | Archivo o carpeta |
+| Purpose | File or Directory |
 | --- | --- |
-| Consultar gráficos comparativos entre colecciones | [statistic-graph-c2-c3-c4.js](utils/statistic-graph-c2-c3-c4.js) |
-| Comparar áreas y concordancia de clases entre C3 y C4 | [statistic-graph-c3-c4-and-agreement.js](utils/statistic-graph-c3-c4-and-agreement.js) |
-| Inspeccionar mapas en varios paneles | [multipanel.js](utils/multipanel.js) |
-| Calcular áreas por versión de pérdida de vegetación | [calculate_area_by_version.js](step-9-modules/perdida-vegetacion/calculate_area_by_version.js) |
-| Calcular áreas por versión de vegetación secundaria | [calculate_area_by_version.js](step-9-modules/secondary-vegetation-1/calculate_area_by_version.js) |
+| View comparative charts across collections | [statistic-graph-c2-c3-c4.js](utils/statistic-graph-c2-c3-c4.js) |
+| Compare areas and class agreement between Collections 3 and 4 | [statistic-graph-c3-c4-and-agreement.js](utils/statistic-graph-c3-c4-and-agreement.js) |
+| Inspect maps using multiple visualization panels | [multipanel.js](utils/multipanel.js) |
+| Calculate vegetation loss areas by version | [calculate_area_by_version.js](step-9-modules/perdida-vegetacion/calculate_area_by_version.js) |
+| Calculate secondary vegetation areas by version | [calculate_area_by_version.js](step-9-modules/secondary-vegetation-1/calculate_area_by_version.js) |
 
-Antes de interpretar una tabla de áreas, compruebe la unidad calculada, la máscara, la escala, el territorio y los años seleccionados en el script.
+Before interpreting an area statistics table, verify the measurement units, mask, spatial scale, geographic extent, and years selected in the script.
 
-## Validación y trazabilidad
+## Validation and Traceability
 
-Para mantener resultados comparables y reproducibles:
+To ensure comparable and reproducible results:
 
-- Registre el script utilizado, la región, el período, las versiones y las rutas de entrada y salida.
-- Compruebe que la leyenda y los remapeos sean compatibles entre productos antes de compararlos o integrarlos.
-- Inspeccione los cambios espaciales y temporales después de clasificar, filtrar o reclasificar.
-- Contraste las estadísticas por clase y año con la inspección visual de los mapas.
-- Revise los parámetros y la pertinencia de cada variante antes de incorporarla a un flujo de producción.
+- Record the script used, region, time period, versions, and input and output asset paths.
+- Verify that classification legends and class remapping rules are compatible across products before comparing or integrating them.
+- Inspect spatial and temporal changes after classification, filtering, or reclassification.
+- Compare area statistics by class and year with visual inspection of the maps.
+- Review the parameters and suitability of each processing variant before incorporating it into a production workflow.
 
-El repositorio contiene scripts de trabajo con configuraciones específicas. Su validación operativa requiere ejecutarlos en Earth Engine con los assets y permisos correspondientes.
+This repository contains working scripts with specific configurations. Operational validation requires running them in Earth Engine with the corresponding assets and access permissions.
 
-## Contribuciones y créditos
+## Contributions and Credits
 
-Al proponer cambios, describa la etapa afectada, el propósito del ajuste, los parámetros modificados y la validación realizada. Mantenga actualizadas las cabeceras y documente cualquier nueva dependencia de assets o módulos.
+When proposing changes, describe the affected processing step, the purpose of the modification, the parameters that were changed, and the validation performed.
 
-Los scripts identifican el proyecto **MapBiomas Perú — Cobertura y uso de suelo** y conservan créditos de autoría y actualización en sus cabeceras. Consulte esos registros para atribuir las contribuciones de cada archivo.
-
-Este repositorio no incluye actualmente un archivo de licencia. Para reutilizar o redistribuir código y datos, verifique las condiciones aplicables y la atribución correspondiente a cada fuente.
+Keep script headers up to date and document any new asset or module dependencies.
