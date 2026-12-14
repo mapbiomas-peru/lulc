@@ -144,12 +144,7 @@ The filtering sequence and input versions must be defined according to the regio
 - [08-1-Integracion-join.js](step-8-integracion/08-1-Integracion-join.js): merging of regional classifications.
 - [08-2-integracion-altitude-id11.js](step-8-integracion/08-2-integracion-altitude-id11.js): elevation-based class corrections.
 - [08-3-spatial-filter.js](step-8-integracion/08-3-spatial-filter.js): spatial filtering of the integrated product, with exclusion options, exports, and area charts.
-
-### 9. Thematic Modules
-
-[`step-9-modules/`](step-9-modules/) contains tools for vegetation loss and secondary vegetation analysis and statistics, with specific scripts for the Amazon and Andes–Coast regions.
-
-Their time periods and versions are configured independently of the main classification time series.
+- 
 
 ## Requirements and Getting Started
 
